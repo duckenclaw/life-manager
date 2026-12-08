@@ -1,7 +1,8 @@
 // Loads everything the training planner works from, shared by Scripts/planWorkout.js and
 // Scripts/swapExercise.js:
 //   config     Scripts/trainingConfig.json
-//   library    exercise notes in Training/Exercises (not Archive/, not config.excludeExercises)
+//   library    exercise notes in Training/Exercises (not Archive/, not config.excludeExercises,
+//              not notes with in_plan: false, set from Dashboards/Exercise Pool.md)
 //   dbCandidates  free-exercise-db entries that could be auto-imported (only with { withDb: true })
 //   sessions   earlier daily notes with a plan (before `today`)
 //   logs       logged sets from Workout Planner, with local dates
@@ -40,8 +41,11 @@ const dbById = new Map(db.map((x) => [x.id, x]));
 const dbByName = new Map(db.map((x) => [lib.safeName(x.name).toLowerCase(), x]));
 const excludedNames = new Set((config.excludeExercises ?? []).map((n) => n.toLowerCase()));
 // Training/Exercises/Archive holds replaced exercises that still have logged history: never planned.
-const library = app.vault.getMarkdownFiles()
-	.filter((f) => f.path.startsWith(`${lib.FOLDER}/`) && !f.path.startsWith(`${lib.FOLDER}/Archive/`) && !excludedNames.has(f.basename.toLowerCase()))
+const notes = app.vault.getMarkdownFiles()
+	.filter((f) => f.path.startsWith(`${lib.FOLDER}/`) && !f.path.startsWith(`${lib.FOLDER}/Archive/`) && !excludedNames.has(f.basename.toLowerCase()));
+// in_plan: false (toggled on the Exercise Pool dashboard) keeps a note out of plans and swaps.
+const library = notes
+	.filter((f) => meta(f).in_plan !== false)
 	.map((f) => {
 		const m = meta(f);
 		const src = String(m.source ?? "");
@@ -51,7 +55,8 @@ const library = app.vault.getMarkdownFiles()
 			category: m.category ?? entry?.category ?? "strength", mechanic: entry?.mechanic ?? null, force: entry?.force ?? null,
 		};
 	});
-const inLibrary = new Set(library.map((e) => e.name.toLowerCase()));
+// Every note counts here, so an exercise you took out of the pool is never re-imported from the database.
+const inLibrary = new Set(notes.map((f) => f.basename.toLowerCase()));
 const dbCandidates = !args?.withDb ? [] : db
 	.filter((x) => !inLibrary.has(lib.safeName(x.name).toLowerCase()) && !excludedNames.has(lib.safeName(x.name).toLowerCase()))
 	.filter((x) => config.autoImportEquipment.includes(x.equipment ?? "body only") && config.autoImportLevels.includes(x.level))

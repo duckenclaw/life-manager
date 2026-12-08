@@ -97,7 +97,7 @@ const sameBlock = (a, b) => [...a].filter((x) => b.has(x)).length * 2 >= Math.ma
 //    first; with more slots than focus muscles the extra slots take a second exercise for the least
 //    recent ones. coverFocus: false (legs) just rotates and only avoids doubling up on one muscle.
 //  • Within a focus muscle: least recently used first, compounds preferred (they run heavy and light),
-//    then equipment not used yet this session. The free-exercise-db is a last resort.
+//    then equipment not used yet this session. The free-exercise-db is a last resort, after repeats.
 function pickExercises({ config, split, groupKey, load, count, library, dbCandidates, logs, sessions, today, random = Math.random }) {
 	const byName = new Map([...library, ...dbCandidates].map((e) => [lower(e.name), e]));
 	const group = config.groups[groupKey];
@@ -177,7 +177,9 @@ function pickExercises({ config, split, groupKey, load, count, library, dbCandid
 		// rather take any fresh exercise than repeat one from the last block.
 		const tiers = !region ? [] : extra ? [main(fresh), any(fresh), fresh] : [main(fresh), any(fresh), main(stale), any(stale)];
 		const untouched = (xs) => xs.filter((e) => !mainFocus(e) || !chosen.some((c) => mainFocus(c) === mainFocus(e)));
-		tiers.push(untouched(fresh), fresh, dbPool.filter((e) => !taken(e) && !recent.has(lower(e.name))), stale);
+		// Repeating one of your own exercises beats importing a new one: the database only fills a group
+		// whose pool (Dashboards/Exercise Pool.md) has nothing left at all.
+		tiers.push(untouched(fresh), fresh, stale, dbPool.filter((e) => !taken(e) && !recent.has(lower(e.name))));
 		return tiers;
 	};
 
