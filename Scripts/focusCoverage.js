@@ -1,4 +1,4 @@
-// Training dashboard: how many library exercises train each focus muscle of each group.
+// Training dashboard: how many exercises in the pool (in_plan not false) train each focus muscle of each group.
 // The planner needs 2+ per focus muscle so every slot has a substitute when the block rotates.
 // Focus muscles: Scripts/trainingConfig.json (groups.*.focus); exercises: focus_muscles in each note.
 
@@ -11,6 +11,7 @@ const excluded = new Set((config.excludeExercises ?? []).map((n) => n.toLowerCas
 
 const library = app.vault.getMarkdownFiles()
 	.filter((f) => f.path.startsWith(`${folder}/`) && !f.path.startsWith(`${folder}/Archive/`) && !excluded.has(f.basename.toLowerCase()))
+	.filter((f) => app.metadataCache.getFileCache(f)?.frontmatter?.in_plan !== false)
 	.map((f) => {
 		const m = app.metadataCache.getFileCache(f)?.frontmatter ?? {};
 		return { name: f.basename, primary: list(m.primary_muscles), focus: list(m.focus_muscles), category: String(m.category ?? "strength").toLowerCase() };

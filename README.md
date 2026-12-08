@@ -39,12 +39,12 @@ A tasks, habits and events system for Obsidian that works on desktop and mobile.
 | `Dashboards/Tasks.md` | Tasks by area, overdue and upcoming |
 | `Scripts/fetchCommits.js` | Counts your GitHub commits for the day |
 | `Templates/Recipe.md`, `Templates/Exercise.md` | Recipe and exercise templates |
-| `Dashboards/Food.md`, `Dashboards/Training.md` | Recipe library, nutrition history; exercise library, training history |
+| `Dashboards/Food.md`, `Dashboards/Training.md`, `Dashboards/Exercise Pool.md` | Recipe library, nutrition history; exercise library, training history; choose the exercises the planner picks from (`in_plan: false` takes one out) |
 | `Scripts/nutrition.js`, `Scripts/addRecipeToDay.js` | Nutrition totals; add a recipe to the day |
 | `Scripts/applyMealPlan.js`, `Scripts/saveDayAsPlan.js`, `Scripts/dayMeals.js`, `Scripts/mealPlanView.js`, `Scripts/lib/meals.js` | Apply a meal plan; save a day as a plan; the day's meal list; plan editor and statistics; shared meal helpers |
 | `Food/Meal Plans/`, `Templates/Meal Plan.md` | Day meal plans |
 | `Scripts/importExercise.js`, `Scripts/trainingSummary.js`, `Scripts/quickLog.js` | Exercise import; daily training summary; Quick Log button |
-| `Scripts/planWorkout.js`, `Scripts/workoutPlan.js`, `Scripts/swapExercise.js`, `Scripts/logPlannedSet.js`, `Scripts/stretchPlan.js`, `Scripts/periodisation.js`, `Scripts/focusCoverage.js` | Superset planner button; plan view with Log set and Swap buttons; swap one planned exercise; prefilled Quick Log; stretching view; periodisation table; focus muscle coverage table |
+| `Scripts/planWorkout.js`, `Scripts/workoutPlan.js`, `Scripts/swapExercise.js`, `Scripts/logPlannedSet.js`, `Scripts/stretchPlan.js`, `Scripts/periodisation.js`, `Scripts/focusCoverage.js`, `Scripts/exercisePool.js` | Superset planner button; plan view with Log set and Swap buttons; swap one planned exercise; prefilled Quick Log; stretching view; periodisation table; focus muscle coverage table; Exercise Pool view |
 | `Scripts/lib/planner.js`, `Scripts/lib/trainingData.js`, `Scripts/lib/exerciseDb.js`, `Scripts/trainingConfig.json` | Planning logic; loads library, history and logs for the planner; free-exercise-db helpers; planner settings |
 | `Scripts/applyEnv.js` | Copies `.env` values into plugin settings |
 | `Food/`, `Training/Exercises/` | Shared ingredient, recipe and exercise library (tracked) |

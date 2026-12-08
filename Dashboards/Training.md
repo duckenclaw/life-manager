@@ -2,7 +2,7 @@
 
 `BUTTON[import-exercise]` `BUTTON[new-exercise]` `BUTTON[log-set]`
 
-Import exercises from the free-exercise-db (800+ exercises, with equipment, muscles and images), or create your own. Plan a superset day with **🏋️ Plan workout** in the daily note (or pick exercises by hand under **Plan**) and log sets with **Log set**. Planner settings: `Scripts/trainingConfig.json`.
+Import exercises from the free-exercise-db (800+ exercises, with equipment, muscles and images), or create your own. 📋 [[Exercise Pool]]: see and choose the exercises the planner picks from. Plan a superset day with **🏋️ Plan workout** in the daily note (or pick exercises by hand under **Plan**) and log sets with **Log set**. Planner settings: `Scripts/trainingConfig.json`.
 
 ```workout-dashboard
 ```
@@ -24,7 +24,7 @@ return rc;
 ```
 
 ## Focus muscle coverage
-Each superset slot trains a different focus muscle of the group; 2+ exercises per focus muscle let every slot rotate. See [[Muscle focus guide]].
+Each superset slot trains a different focus muscle of the group; 2+ exercises per focus muscle let every slot rotate. See [[Muscle focus guide]]. Choose which exercises are in the pool on [[Exercise Pool]].
 ```js-engine
 const run = async (script, args) => { const code = await app.vault.adapter.read(script); const F = Object.getPrototypeOf(async function () {}).constructor; return new F("app", "obsidian", "args", code)(app, obsidian, args); };
 return engine.markdown.create(await run("Scripts/focusCoverage.js"));
