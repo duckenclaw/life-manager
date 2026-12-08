@@ -1,26 +1,23 @@
 ---
-exercise_name: Squat Jerk
+exercise_name: Reverse Crunch
 exercise_type: strength
 tags:
-  - quads
+  - abs
 equipment:
-  - barbell
+  - body only
 primary_muscles:
-  - quadriceps
-secondary_muscles:
-  - calves
-  - glutes
-  - hamstrings
-  - shoulders
-  - triceps
-level: expert
+  - abdominals
+secondary_muscles: []
+focus_muscles:
+  - lower abs
+level: beginner
 category: strength
 default_sets: 3
 default_reps: 10
 default_weight: 0
-source: free-exercise-db/Squat_Jerk
+source: free-exercise-db/Reverse_Crunch
 ---
-# Squat Jerk
+# Reverse Crunch
 
 | | |
 |---|---|
@@ -28,6 +25,7 @@ source: free-exercise-db/Squat_Jerk
 | 🎯 Primary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):primary_muscles]` |
 | ➕ Secondary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):secondary_muscles]` |
 | 🗺️ Heatmap groups (primary only, max 3) | `INPUT[inlineListSuggester(option(chest), option(back), option(shoulders), option(biceps), option(triceps), option(quads), option(hamstrings), option(glutes), option(calves), option(abs), option(core), option(forearms), option(traps), option(rear_delts)):tags]` |
+| 🎯 Focus muscles (planner, main first) | `INPUT[inlineListSuggester(option(upper chest), option(mid chest), option(lower chest), option(lats), option(mid back), option(upper traps), option(biceps long head), option(biceps short head), option(brachialis), option(brachioradialis), option(triceps long head), option(triceps lateral head), option(triceps medial head), option(front delts), option(side delts), option(rear delts), option(rotator cuff), option(upper abs), option(lower abs), option(obliques), option(deep core), option(lower back extension), option(lower back hinge), option(quadratus lumborum), option(quads), option(hamstrings), option(glutes), option(calves)):focus_muscles]` |
 | 📋 Default | `INPUT[number:default_sets]` sets × `INPUT[number:default_reps]` reps @ `INPUT[number:default_weight]` kg |
 | 📶 Level | `INPUT[inlineSelect(option(beginner), option(intermediate), option(expert)):level]` |
 
@@ -42,7 +40,7 @@ return engine.markdown.create(`🏆 **PR:** ${s.prWeight} kg × ${s.prReps} · *
 ```
 
 ```workout-chart
-exercise: Squat Jerk
+exercise: Reverse Crunch
 type: weight
 dateRange: 90
 showTrendLine: true
@@ -50,14 +48,16 @@ height: 250
 ```
 
 ```workout-log
-exercise: Squat Jerk
+exercise: Reverse Crunch
 limit: 20
 ```
 
 ## Instructions
 
-![Squat Jerk|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Squat_Jerk/0.jpg) ![Squat Jerk|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Squat_Jerk/1.jpg)
+![Reverse Crunch|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Crunch/0.jpg) ![Reverse Crunch|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Crunch/1.jpg)
 
-1. Standing with the weight racked on the front of the shoulders, begin with the dip. With your feet directly under your hips, flex the knees without moving the hips backward. Go down only slightly, and reverse direction as powerfully as possible. Drive through the heels create as much speed and force as possible, and be sure to move your head out of the way as the bar leaves the shoulders.
-2. At this moment as the feet leave the floor, the feet must be placed into the receiving position as quickly as possible. In the brief moment the feet are not actively driving against the platform, the athlete's effort to push the bar up will drive them down. The feet should move forcefully to just outside the hips, turned out as necessary. Receive the bar with your body in a full squat and the arms fully extended overhead.
-3. Keeping the bar aligned over the front of the heels, your head and chest up, drive throught heels of the feet to move to a standing position. Carefully return the weight to floor.
+1. Lie down on the floor with your legs fully extended and arms to the side of your torso with the palms on the floor. Your arms should be stationary for the entire exercise.
+2. Move your legs up so that your thighs are perpendicular to the floor and feet are together and parallel to the floor. This is the starting position.
+3. While inhaling, move your legs towards the torso as you roll your pelvis backwards and you raise your hips off the floor. At the end of this movement your knees will be touching your chest.
+4. Hold the contraction for a second and move your legs back to the starting position while exhaling.
+5. Repeat for the recommended amount of repetitions.

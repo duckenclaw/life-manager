@@ -1,25 +1,25 @@
 ---
-exercise_name: Barbell Rear Delt Row
+exercise_name: Machine Shoulder (Military) Press
 exercise_type: strength
 tags:
-  - rear_delts
-  - back
+  - shoulders
 equipment:
-  - barbell
+  - machine
 primary_muscles:
   - shoulders
 secondary_muscles:
-  - biceps
-  - lats
-  - middle back
+  - triceps
+focus_muscles:
+  - front delts
+  - side delts
 level: beginner
 category: strength
 default_sets: 3
 default_reps: 10
 default_weight: 0
-source: free-exercise-db/Barbell_Rear_Delt_Row
+source: free-exercise-db/Machine_Shoulder_Military_Press
 ---
-# Barbell Rear Delt Row
+# Machine Shoulder (Military) Press
 
 | | |
 |---|---|
@@ -27,6 +27,7 @@ source: free-exercise-db/Barbell_Rear_Delt_Row
 | 🎯 Primary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):primary_muscles]` |
 | ➕ Secondary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):secondary_muscles]` |
 | 🗺️ Heatmap groups (primary only, max 3) | `INPUT[inlineListSuggester(option(chest), option(back), option(shoulders), option(biceps), option(triceps), option(quads), option(hamstrings), option(glutes), option(calves), option(abs), option(core), option(forearms), option(traps), option(rear_delts)):tags]` |
+| 🎯 Focus muscles (planner, main first) | `INPUT[inlineListSuggester(option(upper chest), option(mid chest), option(lower chest), option(lats), option(mid back), option(upper traps), option(biceps long head), option(biceps short head), option(brachialis), option(brachioradialis), option(triceps long head), option(triceps lateral head), option(triceps medial head), option(front delts), option(side delts), option(rear delts), option(rotator cuff), option(upper abs), option(lower abs), option(obliques), option(deep core), option(lower back extension), option(lower back hinge), option(quadratus lumborum), option(quads), option(hamstrings), option(glutes), option(calves)):focus_muscles]` |
 | 📋 Default | `INPUT[number:default_sets]` sets × `INPUT[number:default_reps]` reps @ `INPUT[number:default_weight]` kg |
 | 📶 Level | `INPUT[inlineSelect(option(beginner), option(intermediate), option(expert)):level]` |
 
@@ -41,7 +42,7 @@ return engine.markdown.create(`🏆 **PR:** ${s.prWeight} kg × ${s.prReps} · *
 ```
 
 ```workout-chart
-exercise: Barbell Rear Delt Row
+exercise: Machine Shoulder (Military) Press
 type: weight
 dateRange: 90
 showTrendLine: true
@@ -49,16 +50,16 @@ height: 250
 ```
 
 ```workout-log
-exercise: Barbell Rear Delt Row
+exercise: Machine Shoulder (Military) Press
 limit: 20
 ```
 
 ## Instructions
 
-![Barbell Rear Delt Row|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Rear_Delt_Row/0.jpg) ![Barbell Rear Delt Row|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Rear_Delt_Row/1.jpg)
+![Machine Shoulder (Military) Press|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Shoulder_Military_Press/0.jpg) ![Machine Shoulder (Military) Press|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Shoulder_Military_Press/1.jpg)
 
-1. Stand up straight while holding a barbell using a wide (higher than shoulder width) and overhand (palms facing your body) grip.
-2. Bend knees slightly and bend over as you keep the natural arch of your back. Let the arms hang in front of you as they hold the bar. Once your torso is parallel to the floor, flare the elbows out and away from your body. Tip: Your torso and your arms should resemble the letter "T". Now you are ready to begin the exercise.
-3. While keeping the upper arms perpendicular to the torso, pull the barbell up towards your upper chest as you squeeze the rear delts and you breathe out. Tip: When performed correctly, this exercise should resemble a bench press in reverse. Also, refrain from using your biceps to do the work. Focus on targeting the rear delts; the arms should only act as hooks.
-4. Slowly go back to the initial position as you breathe in.
+1. Sit down on the Shoulder Press Machine and select the weight.
+2. Grab the handles to your sides as you keep the elbows bent and in line with your torso. This will be your starting position.
+3. Now lift the handles as you exhale and you extend the arms fully. At the top of the position make sure that you hold the contraction for a second.
+4. Lower the handles slowly back to the starting position as you inhale.
 5. Repeat for the recommended amount of repetitions.

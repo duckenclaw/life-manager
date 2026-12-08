@@ -1,23 +1,25 @@
 ---
-exercise_name: Neck Press
+exercise_name: Upright Barbell Row
 exercise_type: strength
 tags:
-  - chest
+  - shoulders
 equipment:
   - barbell
 primary_muscles:
-  - chest
-secondary_muscles:
   - shoulders
-  - triceps
-level: intermediate
+secondary_muscles:
+  - traps
+focus_muscles:
+  - side delts
+  - upper traps
+level: beginner
 category: strength
 default_sets: 3
 default_reps: 10
 default_weight: 0
-source: free-exercise-db/Neck_Press
+source: free-exercise-db/Upright_Barbell_Row
 ---
-# Neck Press
+# Upright Barbell Row
 
 | | |
 |---|---|
@@ -25,6 +27,7 @@ source: free-exercise-db/Neck_Press
 | 🎯 Primary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):primary_muscles]` |
 | ➕ Secondary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):secondary_muscles]` |
 | 🗺️ Heatmap groups (primary only, max 3) | `INPUT[inlineListSuggester(option(chest), option(back), option(shoulders), option(biceps), option(triceps), option(quads), option(hamstrings), option(glutes), option(calves), option(abs), option(core), option(forearms), option(traps), option(rear_delts)):tags]` |
+| 🎯 Focus muscles (planner, main first) | `INPUT[inlineListSuggester(option(upper chest), option(mid chest), option(lower chest), option(lats), option(mid back), option(upper traps), option(biceps long head), option(biceps short head), option(brachialis), option(brachioradialis), option(triceps long head), option(triceps lateral head), option(triceps medial head), option(front delts), option(side delts), option(rear delts), option(rotator cuff), option(upper abs), option(lower abs), option(obliques), option(deep core), option(lower back extension), option(lower back hinge), option(quadratus lumborum), option(quads), option(hamstrings), option(glutes), option(calves)):focus_muscles]` |
 | 📋 Default | `INPUT[number:default_sets]` sets × `INPUT[number:default_reps]` reps @ `INPUT[number:default_weight]` kg |
 | 📶 Level | `INPUT[inlineSelect(option(beginner), option(intermediate), option(expert)):level]` |
 
@@ -39,7 +42,7 @@ return engine.markdown.create(`🏆 **PR:** ${s.prWeight} kg × ${s.prReps} · *
 ```
 
 ```workout-chart
-exercise: Neck Press
+exercise: Upright Barbell Row
 type: weight
 dateRange: 90
 showTrendLine: true
@@ -47,16 +50,15 @@ height: 250
 ```
 
 ```workout-log
-exercise: Neck Press
+exercise: Upright Barbell Row
 limit: 20
 ```
 
 ## Instructions
 
-![Neck Press|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Neck_Press/0.jpg) ![Neck Press|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Neck_Press/1.jpg)
+![Upright Barbell Row|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Upright_Barbell_Row/0.jpg) ![Upright Barbell Row|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Upright_Barbell_Row/1.jpg)
 
-1. Lie back on a flat bench. Using a medium-width grip (a grip that creates a 90-degree angle in the middle of the movement between the forearms and the upper arms), lift the bar from the rack and hold it straight over your neck with your arms locked. This will be your starting position.
-2. As you breathe in, come down slowly until you feel the bar on your neck.
-3. After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your chest muscles. Lock your arms and squeeze your chest in the contracted position, hold for a second and then start coming down slowly again. Tip: It should take at least twice as long to go down than to come up).
-4. Repeat the movement for the prescribed amount of repetitions.
-5. When you are done, place the bar back in the rack.
+1. Grasp a barbell with an overhand grip that is slightly less than shoulder width. The bar should be resting on the top of your thighs with your arms extended and a slight bend in your elbows. Your back should also be straight. This will be your starting position.
+2. Now exhale and use the sides of your shoulders to lift the bar, raising your elbows up and to the side. Keep the bar close to your body as you raise it. Continue to lift the bar until it nearly touches your chin. Tip: Your elbows should drive the motion, and should always be higher than your forearms. Remember to keep your torso stationary and pause for a second at the top of the movement.
+3. Lower the bar back down slowly to the starting position. Inhale as you perform this portion of the movement.
+4. Repeat for the recommended amount of repetitions.

@@ -1,25 +1,25 @@
 ---
-exercise_name: Barbell Full Squat
+exercise_name: Barbell Bench Press - Medium Grip
 exercise_type: strength
 tags:
-  - quads
+  - chest
 equipment:
   - barbell
 primary_muscles:
-  - quadriceps
+  - chest
 secondary_muscles:
-  - calves
-  - glutes
-  - hamstrings
-  - lower back
-level: intermediate
+  - shoulders
+  - triceps
+focus_muscles:
+  - mid chest
+level: beginner
 category: strength
 default_sets: 3
 default_reps: 10
 default_weight: 0
-source: free-exercise-db/Barbell_Full_Squat
+source: free-exercise-db/Barbell_Bench_Press_-_Medium_Grip
 ---
-# Barbell Full Squat
+# Barbell Bench Press - Medium Grip
 
 | | |
 |---|---|
@@ -27,6 +27,7 @@ source: free-exercise-db/Barbell_Full_Squat
 | 🎯 Primary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):primary_muscles]` |
 | ➕ Secondary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):secondary_muscles]` |
 | 🗺️ Heatmap groups (primary only, max 3) | `INPUT[inlineListSuggester(option(chest), option(back), option(shoulders), option(biceps), option(triceps), option(quads), option(hamstrings), option(glutes), option(calves), option(abs), option(core), option(forearms), option(traps), option(rear_delts)):tags]` |
+| 🎯 Focus muscles (planner, main first) | `INPUT[inlineListSuggester(option(upper chest), option(mid chest), option(lower chest), option(lats), option(mid back), option(upper traps), option(biceps long head), option(biceps short head), option(brachialis), option(brachioradialis), option(triceps long head), option(triceps lateral head), option(triceps medial head), option(front delts), option(side delts), option(rear delts), option(rotator cuff), option(upper abs), option(lower abs), option(obliques), option(deep core), option(lower back extension), option(lower back hinge), option(quadratus lumborum), option(quads), option(hamstrings), option(glutes), option(calves)):focus_muscles]` |
 | 📋 Default | `INPUT[number:default_sets]` sets × `INPUT[number:default_reps]` reps @ `INPUT[number:default_weight]` kg |
 | 📶 Level | `INPUT[inlineSelect(option(beginner), option(intermediate), option(expert)):level]` |
 
@@ -41,7 +42,7 @@ return engine.markdown.create(`🏆 **PR:** ${s.prWeight} kg × ${s.prReps} · *
 ```
 
 ```workout-chart
-exercise: Barbell Full Squat
+exercise: Barbell Bench Press - Medium Grip
 type: weight
 dateRange: 90
 showTrendLine: true
@@ -49,17 +50,16 @@ height: 250
 ```
 
 ```workout-log
-exercise: Barbell Full Squat
+exercise: Barbell Bench Press - Medium Grip
 limit: 20
 ```
 
 ## Instructions
 
-![Barbell Full Squat|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Full_Squat/0.jpg) ![Barbell Full Squat|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Full_Squat/1.jpg)
+![Barbell Bench Press - Medium Grip|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg) ![Barbell Bench Press - Medium Grip|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg)
 
-1. This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack just above shoulder level. Once the correct height is chosen and the bar is loaded, step under the bar and place the back of your shoulders (slightly below the neck) across it.
-2. Hold on to the bar using both arms at each side and lift it off the rack by first pushing with your legs and at the same time straightening your torso.
-3. Step away from the rack and position your legs using a shoulder-width medium stance with the toes slightly pointed out. Keep your head up at all times and maintain a straight back. This will be your starting position.
-4. Begin to slowly lower the bar by bending the knees and sitting back with your hips as you maintain a straight posture with the head up. Continue down until your hamstrings are on your calves. Inhale as you perform this portion of the movement.
-5. Begin to raise the bar as you exhale by pushing the floor with the heel or middle of your foot as you straighten the legs and extend the hips to go back to the starting position.
-6. Repeat for the recommended amount of repetitions.
+1. Lie back on a flat bench. Using a medium width grip (a grip that creates a 90-degree angle in the middle of the movement between the forearms and the upper arms), lift the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.
+2. From the starting position, breathe in and begin coming down slowly until the bar touches your middle chest.
+3. After a brief pause, push the bar back to the starting position as you breathe out. Focus on pushing the bar using your chest muscles. Lock your arms and squeeze your chest in the contracted position at the top of the motion, hold for a second and then start coming down slowly again. Tip: Ideally, lowering the weight should take about twice as long as raising it.
+4. Repeat the movement for the prescribed amount of repetitions.
+5. When you are done, place the bar back in the rack.

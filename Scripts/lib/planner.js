@@ -2,17 +2,30 @@
 // Returns an object of functions. All dates are local "YYYY-MM-DD" strings.
 //
 // Data shapes:
-//   exercise  { name, primary: [muscle], equipment: [..], category, mechanic, force, fromDb?, entry? }
+//   exercise  { name, primary: [muscle], focus: [focus muscle, main first], equipment: [..], category, mechanic, force, fromDb?, entry? }
 //   log       { exercise, date, reps, weight }
-//   session   { date, split, loads: {group: "heavy"|"light"}, exercises: [{ exercise, group }], stretches: [name] }
+//   session   { date, split, loads: {group: "heavy"|"light"}, exercises: [{ exercise, group, focus }], stretches: [name] }
+//
+// Focus muscles (config.groups[g].focus, exercise notes' focus_muscles) are the parts of a group an
+// exercise emphasises, e.g. "triceps lateral head". Each superset slot gets a different one.
 
 const lower = (s) => String(s ?? "").toLowerCase();
 const list = (v) => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
+const focusOf = (e) => list(e?.focus).map(lower);
+const mainFocus = (e) => focusOf(e)[0] ?? null;
+const groupFocus = (config, g) => (config.groups[g].focus ?? []).map(lower);
 
-// Which of the split's groups an exercise trains (by primary muscle), or null.
-function groupOf(config, split, exercise) {
+// Does the exercise belong to this group? By main focus muscle when tagged, else by primary muscle.
+function belongsTo(config, groupKey, exercise) {
+	const f = mainFocus(exercise);
+	if (f && Object.keys(config.groups).some((g) => groupFocus(config, g).includes(f))) return groupFocus(config, groupKey).includes(f);
 	const prim = list(exercise.primary).map(lower);
-	return split.groups.find((g) => config.groups[g].muscles.some((m) => prim.includes(m))) ?? null;
+	return config.groups[groupKey].muscles.some((m) => prim.includes(m));
+}
+
+// Which of the split's groups an exercise trains, or null.
+function groupOf(config, split, exercise) {
+	return split.groups.find((g) => belongsTo(config, g, exercise)) ?? null;
 }
 
 // The grouping after the one trained most recently, cycling through config.splits.
@@ -22,90 +35,164 @@ function suggestSplit(config, sessions) {
 	return config.splits[(i + 1) % config.splits.length];
 }
 
-// Heavy/light for today: the opposite of the last session of this split; first time, first group heavy.
-function nextLoads(split, sessions) {
-	const last = sessions.filter((s) => s.split === split.id && s.loads).sort((a, b) => b.date.localeCompare(a.date))[0];
-	if (!last) return { loads: { [split.groups[0]]: "heavy", [split.groups[1]]: "light" }, last: null };
+// The split's superset pairings: [{ groups: [a, b], pairs }]. Older configs without `supersets`
+// pair the split's two groups.
+function supersetsOf(config, split) {
+	return split.supersets ?? [{ groups: split.groups, pairs: split.pairs ?? config.defaultPairs ?? 3 }];
+}
+
+// Heavy/light for today, per group: the opposite of that group's last planned load (from any
+// grouping, so groups that moved to another day keep alternating). Within a superset one group goes
+// heavy and the other light; a group never trained before takes the opposite of its partner.
+function nextLoads(config, split, sessions) {
+	const byDate = [...sessions].filter((s) => s.loads).sort((a, b) => b.date.localeCompare(a.date));
+	const last = byDate.find((s) => s.split === split.id) ?? null;
+	const flip = (l) => (l === "heavy" ? "light" : "heavy");
 	const loads = {};
-	for (const g of split.groups) loads[g] = last.loads[g] === "heavy" ? "light" : "heavy";
-	// Both were the same last time (edited by hand): fall back to alternating from the first group.
-	if (loads[split.groups[0]] === loads[split.groups[1]]) loads[split.groups[1]] = loads[split.groups[0]] === "heavy" ? "light" : "heavy";
+	for (const { groups: [a, b] } of supersetsOf(config, split)) {
+		const la = byDate.find((s) => s.loads[a])?.loads[a];
+		const lb = byDate.find((s) => s.loads[b])?.loads[b];
+		loads[a] = la ? flip(la) : lb ? lb : "heavy";
+		// Both the same (first time, or edited by hand): alternate from the first group.
+		loads[b] = lb && flip(lb) !== loads[a] ? flip(lb) : flip(loads[a]);
+	}
 	return { loads, last };
 }
 
-// Past sessions of one muscle group, newest first: [{ date, exercises: Set(lowercase names) }].
-// Built from logged sets (any exercise whose primary muscles are in the group) and planned sessions.
+// Past sessions of one muscle group, newest first:
+//   [{ date, exercises: Set(lowercase names, planned + logged), planned: Set | null, focusPlan }]
+// `planned` is the group's part of that day's plan; `focusPlan` is true when the plan was made by the
+// focus-muscle planner (its entries carry `focus`), which is what block rotation counts.
 function groupHistory(config, groupKey, logs, sessions, byName, beforeDate) {
-	const muscles = config.groups[groupKey].muscles;
 	const inGroup = (name) => {
 		const ex = byName.get(lower(name));
-		return ex && list(ex.primary).map(lower).some((m) => muscles.includes(m));
+		return ex && belongsTo(config, groupKey, ex);
 	};
 	const byDate = new Map();
-	const add = (date, name) => {
-		if (!date || date >= beforeDate) return;
-		if (!byDate.has(date)) byDate.set(date, new Set());
-		byDate.get(date).add(lower(name));
+	const day = (date) => {
+		if (!byDate.has(date)) byDate.set(date, { date, exercises: new Set(), planned: null, focusPlan: false });
+		return byDate.get(date);
 	};
-	for (const l of logs) if (inGroup(l.exercise)) add(l.date, l.exercise);
-	for (const s of sessions) for (const e of s.exercises ?? []) if (e.group === groupKey || inGroup(e.exercise)) add(s.date, e.exercise);
-	return [...byDate].sort((a, b) => b[0].localeCompare(a[0])).map(([date, exercises]) => ({ date, exercises }));
+	for (const l of logs) if (l.date && l.date < beforeDate && inGroup(l.exercise)) day(l.date).exercises.add(lower(l.exercise));
+	for (const s of sessions) {
+		if (!s.date || s.date >= beforeDate) continue;
+		const mine = (s.exercises ?? []).filter((e) => e.group === groupKey || (!e.group && inGroup(e.exercise)));
+		if (!mine.length) continue;
+		const d = day(s.date);
+		d.planned = new Set(mine.map((e) => lower(e.exercise)));
+		d.focusPlan = mine.some((e) => e.focus != null);
+		for (const n of d.planned) d.exercises.add(n);
+	}
+	return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
 
-// Picks `count` exercises for one group. Keeps part of last session, swaps the rest for exercises
-// not done in the last few sessions, preferring the same push/pull pattern on different equipment.
+// Same block: at least half of the exercises match (so a swapped exercise doesn't restart the block).
+const sameBlock = (a, b) => [...a].filter((x) => b.has(x)).length * 2 >= Math.max(a.size, b.size);
+
+// Picks `count` exercises for one group.
+//  • Block rotation: the same exercises run for config.rotateEverySessions sessions of the split
+//    (heavy + light, since the load flips every session), then every one is swapped for an exercise
+//    not done in the last config.avoidRecentSessions sessions.
+//  • Focus coverage: a new block gives each slot a different focus muscle, least recently trained
+//    first; with more slots than focus muscles the extra slots take a second exercise for the least
+//    recent ones. coverFocus: false (legs) just rotates and only avoids doubling up on one muscle.
+//  • Within a focus muscle: least recently used first, compounds preferred (they run heavy and light),
+//    then equipment not used yet this session. The free-exercise-db is a last resort.
 function pickExercises({ config, split, groupKey, load, count, library, dbCandidates, logs, sessions, today, random = Math.random }) {
 	const byName = new Map([...library, ...dbCandidates].map((e) => [lower(e.name), e]));
-	const excluded = (e) => config.excludeCategories.includes(lower(e.category));
-	const fits = (e) => !excluded(e) && groupOf(config, split, e) === groupKey;
+	const group = config.groups[groupKey];
+	const excluded = (e) => config.excludeCategories.includes(lower(e.category)) || (config.excludeExercises ?? []).some((n) => lower(n) === lower(e.name));
+	const banned = (group.excludeWords ?? []).map(lower);
+	const fits = (e) => !excluded(e) && groupOf(config, split, e) === groupKey && !banned.some((w) => lower(e.name).includes(w));
 	const pool = library.filter(fits);
 	const dbPool = dbCandidates.filter(fits);
+	const regions = groupFocus(config, groupKey);
+	const cover = group.coverFocus !== false && regions.length > 0;
 
 	const history = groupHistory(config, groupKey, logs, sessions, byName, today);
-	const lastNames = history[0]?.exercises ?? new Set();
-	const recent = new Set(history.slice(0, config.avoidRecentSessions).flatMap((h) => [...h.exercises]));
+	const recent = new Set(history.slice(0, config.avoidRecentSessions ?? 2).flatMap((h) => [...h.exercises]));
 	const lastUsed = new Map(); // name → most recent date
-	for (const h of [...history].reverse()) for (const n of h.exercises) lastUsed.set(n, h.date);
+	const regionLast = new Map(); // focus muscle → most recent date
+	for (const h of [...history].reverse()) {
+		for (const n of h.exercises) {
+			lastUsed.set(n, h.date);
+			const f = mainFocus(byName.get(n));
+			if (f) regionLast.set(f, h.date);
+		}
+	}
 
-	const loadFit = (e) => (load === "heavy" ? (e.mechanic === "compound" ? 1.5 : 0) : e.mechanic === "isolation" ? 1 : 0);
 	const chosen = [];
 	const taken = (e) => chosen.some((c) => lower(c.name) === lower(e.name));
 
-	// 1. Keep part of last session (exercises still in the library).
-	const lastSession = pool.filter((e) => lastNames.has(lower(e.name)));
-	const keepCount = Math.min(Math.round(count * config.keepFromLastSession), lastSession.length, count);
-	const keepRanked = lastSession.map((e) => ({ e, s: loadFit(e) + random() })).sort((a, b) => b.s - a.s);
-	for (const { e } of keepRanked.slice(0, keepCount)) chosen.push({ ...e, kept: true });
-	const swappedOut = keepRanked.slice(keepCount).map((x) => x.e);
+	// 1. Same block: repeat the last planned set (load flips), until it has run rotateEverySessions times.
+	const planned = history.filter((h) => h.planned);
+	const latest = planned[0];
+	let streak = 0;
+	if (latest?.focusPlan) for (const h of planned) { if (h.focusPlan && sameBlock(h.planned, latest.planned)) streak++; else break; }
+	const repeating = !!latest?.focusPlan && streak < (config.rotateEverySessions ?? 2);
+	if (repeating) {
+		const keep = pool.filter((e) => latest.planned.has(lower(e.name)));
+		// Fewer pairs than last time: keep one per focus muscle first.
+		const firsts = keep.filter((e, i) => !keep.slice(0, i).some((k) => mainFocus(k) && mainFocus(k) === mainFocus(e)));
+		for (const e of [...firsts, ...keep.filter((e) => !firsts.includes(e))].slice(0, count)) chosen.push({ ...e, kept: true });
+	}
 
-	// 2. Fill the rest: one replacement per swapped-out exercise, then extra slots.
-	const score = (e, replacing) => {
-		let s = loadFit(e) + random();
-		if (replacing) {
-			if (e.force && e.force === replacing.force) s += 2;
-			const eq = list(e.equipment).map(lower), req = list(replacing.equipment).map(lower);
-			if (!eq.some((x) => req.includes(x))) s += 1;
-		}
-		return s;
+	// 2. Fill the open slots (a whole new block, or exercises that disappeared / extra pairs).
+	const order = regions
+		.map((r) => ({ r, d: regionLast.get(r) ?? "", x: random() }))
+		.sort((a, b) => a.d.localeCompare(b.d) || a.x - b.x)
+		.map((o) => o.r);
+	// Targets: every uncovered focus muscle once, then extra rounds for the 4th pair etc. Extra slots
+	// go to the focus muscles with the most exercises, so small ones keep a substitute for next block.
+	const targets = [];
+	if (cover) {
+		const covered = chosen.map(mainFocus);
+		const depth = (r) => pool.filter((e) => mainFocus(e) === r).length;
+		const deepest = [...order].sort((a, b) => depth(b) - depth(a));
+		targets.push(...order.filter((r) => !covered.includes(r)).map((region) => ({ region, extra: false })));
+		while (targets.length < count) targets.push(...deepest.map((region) => ({ region, extra: true })));
+	}
+
+	const score = (cands) => {
+		// Least recently used gets up to +1 (never used counts as oldest).
+		const byAge = [...cands].sort((a, b) => (lastUsed.get(lower(a.name)) ?? "").localeCompare(lastUsed.get(lower(b.name)) ?? ""));
+		const usedEq = new Set(chosen.flatMap((c) => list(c.equipment).map(lower)));
+		const usedFocus = chosen.map(mainFocus).filter(Boolean);
+		return cands.map((e) => {
+			let s = random() * 0.5;
+			s += byAge.length > 1 ? 1 - byAge.indexOf(e) / (byAge.length - 1) : 1;
+			if (e.mechanic === "compound") s += 1.5;
+			if (!list(e.equipment).map(lower).some((x) => usedEq.has(x))) s += 0.5;
+			if (!cover && mainFocus(e) && usedFocus.includes(mainFocus(e))) s -= 1.5;
+			return { e, s };
+		}).sort((a, b) => b.s - a.s)[0]?.e;
 	};
-	const best = (candidates, replacing) => candidates.map((e) => ({ e, s: score(e, replacing) })).sort((a, b) => b.s - a.s)[0]?.e;
-	const targets = [...swappedOut, ...Array(Math.max(0, count - keepCount - swappedOut.length)).fill(null)].slice(0, count - chosen.length);
-	for (const replacing of targets) {
-		const fresh = pool.filter((e) => !taken(e) && !recent.has(lower(e.name)));
-		const freshDb = dbPool.filter((e) => !taken(e) && !recent.has(lower(e.name)));
-		let pick = best(fresh, replacing) ?? best(freshDb, replacing);
-		if (!pick) {
-			// Nothing fresh anywhere: the least recently used library exercise.
-			const stale = pool.filter((e) => !taken(e)).sort((a, b) => (lastUsed.get(lower(a.name)) ?? "").localeCompare(lastUsed.get(lower(b.name)) ?? ""));
-			pick = stale[0];
-		}
+	const tiersFor = ({ region, extra }) => {
+		const free = pool.filter((e) => !taken(e));
+		const fresh = free.filter((e) => !recent.has(lower(e.name)));
+		const stale = free.filter((e) => recent.has(lower(e.name)));
+		const main = (xs) => xs.filter((e) => mainFocus(e) === region);
+		const any = (xs) => xs.filter((e) => focusOf(e).includes(region));
+		// A slot's own focus muscle comes first. Extra slots (more pairs than focus muscles) would
+		// rather take any fresh exercise than repeat one from the last block.
+		const tiers = !region ? [] : extra ? [main(fresh), any(fresh), fresh] : [main(fresh), any(fresh), main(stale), any(stale)];
+		const untouched = (xs) => xs.filter((e) => !mainFocus(e) || !chosen.some((c) => mainFocus(c) === mainFocus(e)));
+		tiers.push(untouched(fresh), fresh, dbPool.filter((e) => !taken(e) && !recent.has(lower(e.name))), stale);
+		return tiers;
+	};
+
+	while (chosen.length < count) {
+		const slot = (cover && targets.shift()) || { region: null, extra: false };
+		const pick = tiersFor(slot).map(score).find(Boolean);
 		if (!pick) break;
-		chosen.push({ ...pick, replaces: replacing?.name ?? null });
+		// Record the focus muscle this slot actually trains.
+		const trains = slot.region && focusOf(pick).includes(slot.region) ? slot.region : mainFocus(pick);
+		chosen.push({ ...pick, ...(trains ? { target: trains } : {}) });
 	}
 
 	// Compounds first: they need the most energy.
 	const rank = (e) => (e.mechanic === "compound" ? 0 : 1);
-	return { exercises: chosen.sort((a, b) => rank(a) - rank(b)), lastDate: history[0]?.date ?? null };
+	return { exercises: chosen.sort((a, b) => rank(a) - rank(b)), lastDate: history[0]?.date ?? null, repeating };
 }
 
 const round = (w, inc) => Math.max(0, Math.round(w / inc) * inc);
@@ -130,41 +217,82 @@ function target(exerciseName, load, config, logs, today, inc = 2.5) {
 	return { weight, last: lastText, lastDate };
 }
 
-// Superset pairs: A1/A2, B1/B2, … one exercise from each group.
+// One plan entry: the slot's exercise with sets, reps and target weight for the group's load.
+function planEntry({ config, slot, exercise, group, load, logs, today, inc, kept }) {
+	const L = config.loads[load];
+	const t = target(exercise.name, load, config, logs, today, inc);
+	return {
+		slot, exercise: exercise.name, group, load,
+		sets: L.sets, reps: `${L.repsMin}-${L.repsMax}`, weight: t.weight, last: t.last ?? "",
+		// `focus` marks the plan as made by the focus planner (block rotation reads it back).
+		focus: exercise.target ?? mainFocus(exercise) ?? "",
+		...(kept ? { kept: true } : {}),
+	};
+}
+
+// Superset pairs: A1/A2, B1/B2, … one exercise from each group of a superset; the next superset of
+// the split continues the letters (arms A–D, then abs + lower back E–F).
 function buildPlan({ config, split, loads, picks, logs, today, inc }) {
-	const [g1, g2] = split.groups;
-	const n = Math.max(picks[g1].length, picks[g2].length);
 	const plan = [];
-	for (let i = 0; i < n; i++) {
-		const pair = String.fromCharCode(65 + i);
-		[g1, g2].forEach((g, j) => {
-			const e = picks[g][i];
-			if (!e) return;
-			const L = config.loads[loads[g]];
-			const t = target(e.name, loads[g], config, logs, today, inc);
-			plan.push({
-				slot: `${pair}${j + 1}`, exercise: e.name, group: g, load: loads[g],
-				sets: L.sets, reps: `${L.repsMin}-${L.repsMax}`, weight: t.weight, last: t.last ?? "",
-				...(e.kept ? { kept: true } : {}), ...(e.replaces ? { replaces: e.replaces } : {}),
+	let letter = 0;
+	for (const { groups: [g1, g2] } of supersetsOf(config, split)) {
+		const n = Math.max(picks[g1]?.length ?? 0, picks[g2]?.length ?? 0);
+		for (let i = 0; i < n; i++, letter++) {
+			const pair = String.fromCharCode(65 + letter);
+			[g1, g2].forEach((g, j) => {
+				const e = picks[g]?.[i];
+				if (e) plan.push(planEntry({ config, slot: `${pair}${j + 1}`, exercise: e, group: g, load: loads[g], logs, today, inc, kept: e.kept }));
 			});
-		});
+		}
 	}
 	return plan;
 }
 
-// Targeted stretches: `perGroup` per trained group, least recently used first.
+// Alternatives for one plan slot, in the order the swap button cycles through them: the same focus
+// muscle first, then exercises that also train it, then the rest of the group. Within each tier,
+// exercises not done in the last sessions and compounds come first. Exercises already in today's plan
+// (other than the slot's own) are left out.
+function swapOptions({ config, split, groupKey, focus, current, plan, library, logs, sessions, today }) {
+	const byName = new Map(library.map((e) => [lower(e.name), e]));
+	const group = config.groups[groupKey];
+	const excluded = (e) => config.excludeCategories.includes(lower(e.category)) || (config.excludeExercises ?? []).some((n) => lower(n) === lower(e.name));
+	const banned = (group.excludeWords ?? []).map(lower);
+	const pool = library.filter((e) => !excluded(e) && groupOf(config, split, e) === groupKey && !banned.some((w) => lower(e.name).includes(w)));
+	const recent = new Set(groupHistory(config, groupKey, logs, sessions, byName, today).slice(0, config.avoidRecentSessions ?? 2).flatMap((h) => [...h.exercises]));
+	const f = lower(focus);
+	const tier = (e) => (f && mainFocus(e) === f ? 0 : f && focusOf(e).includes(f) ? 1 : 2);
+	return pool
+		.map((e) => ({ e, k: [tier(e), recent.has(lower(e.name)) ? 1 : 0, e.mechanic === "compound" ? 0 : 1, e.name] }))
+		.sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.k[3].localeCompare(b.k[3]))
+		.map(({ e }) => e)
+		.filter((e) => lower(e.name) === lower(current) || !plan.some((p) => lower(p.exercise) === lower(e.name)));
+}
+
+// The next exercise for the swap button. The walk is anchored on the slot's originally planned
+// exercise: every other option in swapOptions order (same focus muscle first), then back to the
+// original. So repeated clicks visit each option once and the best matches come first.
+function nextSwap(options, current, original = current) {
+	const walk = [...options.filter((e) => lower(e.name) !== lower(original)), ...options.filter((e) => lower(e.name) === lower(original))];
+	if (!walk.length) return null;
+	const i = walk.findIndex((e) => lower(e.name) === lower(current));
+	return walk[(i + 1) % walk.length];
+}
+
+// Targeted stretches, least recently used first: `perGroup` per group on a two-group day; days with
+// more groups spread the same total (at least 1 each).
 function pickStretches(config, groups, sessions, random = Math.random) {
 	const lastUsed = new Map();
 	for (const s of [...sessions].sort((a, b) => a.date.localeCompare(b.date))) for (const n of s.stretches ?? []) lastUsed.set(n, s.date);
+	const per = Math.max(1, Math.round((config.stretching.perGroup * 2) / groups.length));
 	const out = [];
 	for (const g of groups) {
 		const options = (config.stretching.targeted[g] ?? []).filter((n) => !out.includes(n) && !config.stretching.fullBody.includes(n));
 		options.map((n) => ({ n, s: lastUsed.get(n) ?? "", r: random() }))
 			.sort((a, b) => a.s.localeCompare(b.s) || a.r - b.r)
-			.slice(0, config.stretching.perGroup)
+			.slice(0, per)
 			.forEach(({ n }) => out.push(n));
 	}
 	return out;
 }
 
-return { groupOf, suggestSplit, nextLoads, groupHistory, pickExercises, target, buildPlan, pickStretches };
+return { groupOf, belongsTo, supersetsOf, suggestSplit, nextLoads, groupHistory, pickExercises, target, planEntry, buildPlan, swapOptions, nextSwap, pickStretches };

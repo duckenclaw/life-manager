@@ -17,16 +17,16 @@
   "repDuration": 5,
   "defaultRepsPerSet": 0,
   "recentExercises": [
-    "Low Cable Crossover",
-    "Bent-Arm Barbell Pullover",
+    "Cable Crossover",
+    "Underhand Cable Pulldowns",
+    "Barbell Incline Bench Press - Medium Grip",
     "Dumbbell Flyes",
-    "Bent Over Two-Dumbbell Row",
-    "Neck Press",
-    "Reverse Grip Triceps Pushdown",
-    "Triceps Overhead Extension with Rope",
-    "Reverse Cable Curl",
-    "Drag Curl",
-    "Close-Grip Dumbbell Press"
+    "Dumbbell Fly",
+    "Dumbbell Shoulder Press",
+    "Cable Rope Rear-Delt Rows",
+    "Dumbbell Squat",
+    "Decline Crunch",
+    "Barbell Curl"
   ],
   "quickWeightIncrement": 2.5,
   "weightUnit": "kg"

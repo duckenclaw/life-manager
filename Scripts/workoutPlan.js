@@ -1,6 +1,7 @@
 // Renders today's superset plan (frontmatter `workout_plan`, written by Scripts/planWorkout.js):
 // pairs with heavy/light, target sets × reps @ kg, last session, sets done today and a
-// prefilled "Log set" button per exercise. Refreshes when the note or the workout log changes.
+// prefilled "Log set" button per exercise, plus a "Swap" button (Scripts/swapExercise.js) that
+// replaces it with a similar exercise. Refreshes when the note or the workout log changes.
 //
 // Called from a js-engine block with args = { path, component }. Returns an HTMLElement.
 
@@ -64,7 +65,8 @@ async function render() {
 	for (const [k, items] of pairs) {
 		const card = root.createDiv();
 		card.style.cssText = "border:1px solid var(--background-modifier-border);border-radius:8px;padding:8px 10px;";
-		card.createDiv({ cls: "mod-muted", text: `Superset ${k} · alternate, rest after both` }).style.fontSize = "var(--font-ui-smaller)";
+		const groups = [...new Set(items.map((p) => config.groups[p.group]?.label ?? p.group))].join(" + ");
+		card.createDiv({ cls: "mod-muted", text: `Superset ${k} · ${groups} · alternate, rest after both` }).style.fontSize = "var(--font-ui-smaller)";
 		for (const p of items) {
 			const L = config.loads[p.load] ?? {};
 			const sets = done.get(String(p.exercise).toLowerCase()) ?? [];
@@ -80,10 +82,24 @@ async function render() {
 			a.onclick = (e) => { e.preventDefault(); app.workspace.openLinkText(p.exercise, args.path, e.ctrlKey || e.metaKey); };
 			title.createSpan({ text: ` ${L.icon ?? ""}` });
 			const weight = p.weight === null || p.weight === undefined || p.weight === "" ? "? kg" : Number(p.weight) === 0 ? "bodyweight" : `${p.weight} kg`;
-			const detail = [`${p.sets} × ${String(p.reps).replace("-", "–")} @ ${weight}`, p.last ? `last ${p.last}` : "new: find a working weight", p.kept ? "kept" : p.replaces ? `swap for ${p.replaces}` : ""].filter(Boolean).join(" · ");
+			const detail = [`${p.sets} × ${String(p.reps).replace("-", "–")} @ ${weight}`, p.last ? `last ${p.last}` : "new: find a working weight", p.kept ? "same as last session" : p.replaces ? `swap for ${p.replaces}` : ""].filter(Boolean).join(" · ");
 			info.createDiv({ cls: "mod-muted", text: detail }).style.fontSize = "var(--font-ui-smaller)";
+			if (p.focus) {
+				const focus = info.createDiv({ text: `🎯 ${p.focus}` });
+				focus.style.fontSize = "var(--font-ui-smaller)";
+				const cue = config.focusInfo?.[p.focus];
+				if (cue) focus.createSpan({ cls: "mod-muted", text: ` · ${cue}` });
+			}
 			const status = info.createDiv({ text: sets.length ? `${sets.length >= p.sets ? "✅" : "⏳"} ${sets.length}/${p.sets}: ${sets.map((l) => `${l.weight}×${l.reps}`).join(", ")}` : `⬜ 0/${p.sets}` });
 			status.style.fontSize = "var(--font-ui-smaller)";
+
+			// Swap for the next similar exercise (same focus muscle first); click again for another.
+			const swap = row.createEl("button", { text: "🔄 Swap", attr: { "aria-label": `Swap ${p.exercise} for a similar exercise` } });
+			swap.onclick = async () => {
+				swap.disabled = true;
+				try { await run("Scripts/swapExercise.js", { path: args.path, slot: p.slot }); }
+				finally { swap.disabled = false; }
+			};
 
 			const btn = row.createEl("button", { text: "Log set", cls: sets.length >= p.sets ? "" : "mod-cta" });
 			btn.onclick = () => {
