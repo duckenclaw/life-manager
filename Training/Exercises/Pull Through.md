@@ -1,30 +1,34 @@
 ---
-exercise_name: Pushups
+exercise_name: Pull Through
 exercise_type: strength
 tags:
-  - chest
+  - glutes
 equipment:
-  - body only
+  - cable
 primary_muscles:
-  - chest
+  - glutes
 secondary_muscles:
-  - shoulders
-  - triceps
+  - hamstrings
+  - lower back
+focus_muscles:
+  - lower back hinge
+  - glutes
 level: beginner
 category: strength
 default_sets: 3
 default_reps: 10
 default_weight: 0
-source: free-exercise-db/Pushups
+source: free-exercise-db/Pull_Through
 ---
-# Pushups
+# Pull Through
 
 | | |
 |---|---|
 | 🏋️ Equipment | `INPUT[inlineListSuggester(option(barbell), option(dumbbell), option(machine), option(cable), option(body only), option(kettlebells), option(bands), option(e-z curl bar), option(medicine ball), option(exercise ball), option(foam roll), option(other)):equipment]` |
 | 🎯 Primary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):primary_muscles]` |
 | ➕ Secondary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):secondary_muscles]` |
-| 🗺️ Muscle groups (Workout Planner) | `INPUT[inlineListSuggester(option(chest), option(back), option(shoulders), option(biceps), option(triceps), option(quads), option(hamstrings), option(glutes), option(calves), option(abs), option(core), option(forearms), option(traps), option(rear_delts)):tags]` |
+| 🗺️ Heatmap groups (primary only, max 3) | `INPUT[inlineListSuggester(option(chest), option(back), option(shoulders), option(biceps), option(triceps), option(quads), option(hamstrings), option(glutes), option(calves), option(abs), option(core), option(forearms), option(traps), option(rear_delts)):tags]` |
+| 🎯 Focus muscles (planner, main first) | `INPUT[inlineListSuggester(option(upper chest), option(mid chest), option(lower chest), option(lats), option(mid back), option(upper traps), option(biceps long head), option(biceps short head), option(brachialis), option(brachioradialis), option(triceps long head), option(triceps lateral head), option(triceps medial head), option(front delts), option(side delts), option(rear delts), option(rotator cuff), option(upper abs), option(lower abs), option(obliques), option(deep core), option(lower back extension), option(lower back hinge), option(quadratus lumborum), option(quads), option(hamstrings), option(glutes), option(calves)):focus_muscles]` |
 | 📋 Default | `INPUT[number:default_sets]` sets × `INPUT[number:default_reps]` reps @ `INPUT[number:default_weight]` kg |
 | 📶 Level | `INPUT[inlineSelect(option(beginner), option(intermediate), option(expert)):level]` |
 
@@ -39,7 +43,7 @@ return engine.markdown.create(`🏆 **PR:** ${s.prWeight} kg × ${s.prReps} · *
 ```
 
 ```workout-chart
-exercise: Pushups
+exercise: Pull Through
 type: weight
 dateRange: 90
 showTrendLine: true
@@ -47,15 +51,13 @@ height: 250
 ```
 
 ```workout-log
-exercise: Pushups
+exercise: Pull Through
 limit: 20
 ```
 
 ## Instructions
 
-![Pushups|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/0.jpg) ![Pushups|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/1.jpg)
+![Pull Through|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pull_Through/0.jpg) ![Pull Through|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pull_Through/1.jpg)
 
-1. Lie on the floor face down and place your hands about 36 inches apart while holding your torso up at arms length.
-2. Next, lower yourself downward until your chest almost touches the floor as you inhale.
-3. Now breathe out and press your upper body back up to the starting position while squeezing your chest.
-4. After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed.
+1. Begin standing a few feet in front of a low pulley with a rope or handle attached. Face away from the machine, straddling the cable, with your feet set wide apart.
+2. Begin the movement by reaching through your legs as far as possible, bending at the hips. Keep your knees slightly bent. Keeping your arms straight, extend through the hip to stand straight up. Avoid pulling upward through the shoulders; all of the motion should originate through the hips.

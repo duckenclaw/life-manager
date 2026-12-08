@@ -1,23 +1,24 @@
 ---
-exercise_name: Push Press
+exercise_name: One-Arm High-Pulley Cable Side Bends
 exercise_type: strength
 tags:
-  - shoulders
+  - abs
 equipment:
-  - barbell
+  - cable
 primary_muscles:
-  - shoulders
-secondary_muscles:
-  - quadriceps
-  - triceps
-level: expert
-category: olympic weightlifting
+  - abdominals
+secondary_muscles: []
+focus_muscles:
+  - quadratus lumborum
+  - obliques
+level: beginner
+category: strength
 default_sets: 3
 default_reps: 10
 default_weight: 0
-source: free-exercise-db/Push_Press
+source: free-exercise-db/One-Arm_High-Pulley_Cable_Side_Bends
 ---
-# Push Press
+# One-Arm High-Pulley Cable Side Bends
 
 | | |
 |---|---|
@@ -25,6 +26,7 @@ source: free-exercise-db/Push_Press
 | 🎯 Primary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):primary_muscles]` |
 | ➕ Secondary muscles | `INPUT[inlineListSuggester(option(abdominals), option(abductors), option(adductors), option(biceps), option(calves), option(chest), option(forearms), option(glutes), option(hamstrings), option(lats), option(lower back), option(middle back), option(neck), option(quadriceps), option(shoulders), option(traps), option(triceps)):secondary_muscles]` |
 | 🗺️ Heatmap groups (primary only, max 3) | `INPUT[inlineListSuggester(option(chest), option(back), option(shoulders), option(biceps), option(triceps), option(quads), option(hamstrings), option(glutes), option(calves), option(abs), option(core), option(forearms), option(traps), option(rear_delts)):tags]` |
+| 🎯 Focus muscles (planner, main first) | `INPUT[inlineListSuggester(option(upper chest), option(mid chest), option(lower chest), option(lats), option(mid back), option(upper traps), option(biceps long head), option(biceps short head), option(brachialis), option(brachioradialis), option(triceps long head), option(triceps lateral head), option(triceps medial head), option(front delts), option(side delts), option(rear delts), option(rotator cuff), option(upper abs), option(lower abs), option(obliques), option(deep core), option(lower back extension), option(lower back hinge), option(quadratus lumborum), option(quads), option(hamstrings), option(glutes), option(calves)):focus_muscles]` |
 | 📋 Default | `INPUT[number:default_sets]` sets × `INPUT[number:default_reps]` reps @ `INPUT[number:default_weight]` kg |
 | 📶 Level | `INPUT[inlineSelect(option(beginner), option(intermediate), option(expert)):level]` |
 
@@ -39,7 +41,7 @@ return engine.markdown.create(`🏆 **PR:** ${s.prWeight} kg × ${s.prReps} · *
 ```
 
 ```workout-chart
-exercise: Push Press
+exercise: One-Arm High-Pulley Cable Side Bends
 type: weight
 dateRange: 90
 showTrendLine: true
@@ -47,12 +49,19 @@ height: 250
 ```
 
 ```workout-log
-exercise: Push Press
+exercise: One-Arm High-Pulley Cable Side Bends
 limit: 20
 ```
 
 ## Instructions
 
-![Push Press|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push_Press/0.jpg) ![Push Press|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push_Press/1.jpg)
+![One-Arm High-Pulley Cable Side Bends|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_High-Pulley_Cable_Side_Bends/0.jpg) ![One-Arm High-Pulley Cable Side Bends|300](https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_High-Pulley_Cable_Side_Bends/1.jpg)
 
-
+1. Connect a standard handle to a tower. Move cable to highest pulley position.
+2. Stand with side to cable. With one hand, reach up and grab handle with underhand grip.
+3. Pull down cable until elbow touches your side and the handle is by your shoulder.
+4. Position feet hip-width apart. Place free hand on hip to help gauge pivot point.
+5. Keep arm in static position. Contract oblique to bring the weight down in a side crunch.
+6. Once you reach maximum contraction, slowly release the weight to the starting position. The weight stack should never be unloaded in a resting position. The aim is constant tension during the set.
+7. Repeat to failure.
+8. Then, reposition and repeat the same series of movements on the opposite side.

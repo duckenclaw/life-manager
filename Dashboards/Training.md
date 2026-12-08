@@ -23,16 +23,24 @@ component.registerEvent(app.vault.on("modify", (f) => { if (f.path === csv) rc.r
 return rc;
 ```
 
+## Focus muscle coverage
+Each superset slot trains a different focus muscle of the group; 2+ exercises per focus muscle let every slot rotate. See [[Muscle focus guide]].
+```js-engine
+const run = async (script, args) => { const code = await app.vault.adapter.read(script); const F = Object.getPrototypeOf(async function () {}).constructor; return new F("app", "obsidian", "args", code)(app, obsidian, args); };
+return engine.markdown.create(await run("Scripts/focusCoverage.js"));
+```
+
 ## Exercise library
 ```dataview
 TABLE WITHOUT ID
   file.link AS Exercise,
   join(equipment, ", ") AS Equipment,
+  join(focus_muscles, ", ") AS Focus,
   join(primary_muscles, ", ") AS Primary,
   join(secondary_muscles, ", ") AS Secondary,
   default_sets + "×" + default_reps + " @ " + default_weight + " kg" AS Default,
   level AS Level
-FROM "Training/Exercises"
+FROM "Training/Exercises" AND -"Training/Exercises/Archive"
 SORT file.name ASC
 ```
 
